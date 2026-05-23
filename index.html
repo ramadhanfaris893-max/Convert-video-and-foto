@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KreatifStudio Pro - Editor & Konverter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================
+           SISTEM TEMA TINGKAT LANJUT (DARK/LIGHT)
+        ========================= */
+        :root[data-theme="dark"] {
+            --bg-main: #09090b;
+            --bg-nav: rgba(9, 9, 11, 0.7);
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --gradient-btn: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            --gradient-photo: linear-gradient(135deg, #10B981, #3B82F6);
+            --input-bg: rgba(0, 0, 0, 0.3);
+            --neu-bg: #e0e5ec;
+            --neu-text: #333;
+            --neu-shadow1: #bec3cf;
+            --neu-shadow2: #ffffff;
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f8fafc;
+            --bg-nav: rgba(248, 250, 252, 0.7);
+            --bg-card: #ffffff;
+            --border-card: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #4f46e5;
+            --accent-hover: #3730a3;
+            --gradient-btn: linear-gradient(135deg, #4f46e5, #9333ea, #db2777);
+            --gradient-photo: linear-gradient(135deg, #059669, #2563eb);
+            --input-bg: #f1f5f9;
+            --neu-bg: #f1f5f9;
+            --neu-text: #1e293b;
+            --neu-shadow1: #cbd5e1;
+            --neu-shadow2: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; transition: background-color 0.3s ease, border-color 0.3s ease; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 90px;
+            padding-bottom: 3rem;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+
+        /* =========================
+           NAVBAR ATAS PREMIUM & INDEPENDEN
+        ========================= */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 75px; 
+            background: var(--bg-nav); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-card); display: flex; 
+            justify-content: space-between; align-items: center; padding: 0 2rem; z-index: 9999;
+        }
+        .nav-brand { font-size: 1.6rem; font-weight: 700; background: var(--gradient-btn); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        .nav-menu { display: flex; gap: 0.8rem; align-items: center; }
+        .nav-item { background: none; border: none; color: var(--text-main); font-size: 0.95rem; font-weight: 500; padding: 0.6rem 1.2rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        .nav-item:hover { background: var(--bg-card); color: var(--accent); }
+        .nav-item.active { background: var(--gradient-btn); color: white !important; font-weight: 600; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.25); }
+        .btn-theme-toggle { background: var(--bg-card); border: 1px solid var(--border-card); font-size: 1.1rem; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); }
+        .btn-theme-toggle:hover { transform: rotate(15deg); border-color: var(--accent); }
+
+        /* =========================
+           ROUTER VIEW SECTION STATE
+        ========================= */
+        .page-view { display: none; animation: pageFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-view.active-page { display: block; }
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { text-align: center; margin-bottom: 3rem; }
+        .header h1 { font-size: 2.8rem; font-weight: 700; background: var(--gradient-btn); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; letter-spacing: -1px; }
+        .header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 20px; padding: 2rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); position: relative;}
+        .full-width { grid-column: 1 / -1; }
+
+        /* Form Controls */
+        h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+        .settings-group { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        
+        label { font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; font-weight: 500;}
+        .desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: block; line-height: 1.4;}
+
+        input[type="text"], input[type="number"], select {
+            width: 100%; padding: 0.8rem 1rem; background: var(--input-bg); border: 1px solid var(--border-card);
+            color: var(--text-main); border-radius: 10px; outline: none; font-size: 0.95rem; transition: border-color 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+        select option { background: var(--bg-main); color: var(--text-main); }
+
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; outline: none; margin: 10px 0; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; transition: transform 0.1s; }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .range-info { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--accent); font-weight: 500; }
+
+        /* Tools & Upload */
+        .tools-container { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .tool-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-card); color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 10px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; }
+        .tool-btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-2px); color: white; }
+
+        .upload-area { border: 2px dashed rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.01); }
+        .upload-area:hover { border-color: var(--accent); background: rgba(99, 102, 241, 0.05); }
+        .upload-area svg { fill: var(--text-muted); transition: fill 0.3s ease; margin-bottom: 1rem; }
+        .upload-area:hover svg { fill: var(--accent); }
+        .upload-area input[type="file"] { display: none; }
+        #file-name, #photo-file-name { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.95rem; text-align: center; }
+
+        #videoPreview { width: 100%; max-height: 250px; margin-top: 1rem; border-radius: 12px; border: 1px solid var(--border-card); display: none; background: #000; }
+
+        /* Progress Bar */
+        .progress-container { width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; height: 12px; margin: 15px 0; overflow: hidden; position: relative;}
+        .progress-bar { height: 100%; width: 0%; background: var(--gradient-btn); transition: width 0.15s linear; border-radius: 10px;}
+        
+        /* History & Before/After */
+        .history-item { display: flex; justify-content: space-between; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.9rem;}
+        .size-compare { padding: 1.5rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; margin-bottom: 1.5rem; display: none;}
+
+        .action-area { margin-top: 2rem; text-align: center; }
+        .btn-submit { background: var(--gradient-btn); background-size: 200% auto; color: white; border: none; padding: 1.2rem 3rem; font-size: 1.2rem; font-weight: 600; border-radius: 14px; cursor: pointer; width: 100%; max-width: 400px; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4); }
+        .btn-submit:hover { background-position: right center; transform: translateY(-3px); }
+
+        .loading-container { display: none; text-align: center; margin-top: 2rem; padding: 2rem; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border-card); }
+        .spinner { width: 50px; height: 50px; border: 4px solid rgba(255, 255, 255, 0.1); border-top: 4px solid var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1.5rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        #result-section { display: none; text-align: center; margin-top: 2rem; }
+
+        /* =========================
+           NEUMORPHISM INTERFACE WORKSPACE (LOGIN/REGISTER/PROFILE)
+        ========================= */
+        .neu-login-wrapper {
+            background: var(--neu-bg);
+            border-radius: 30px;
+            padding: 40px 20px;
+            max-width: 500px;
+            margin: 1rem auto;
+            color: var(--neu-text);
+            display: flex;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--neu-bg);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 15px 15px 40px var(--neu-shadow1), -15px -15px 40px var(--neu-shadow2);
+            transition: 0.3s ease;
+        }
+
+        .login-header { text-align: center; margin-bottom: 25px; }
+        .neu-icon { width: 70px; height: 70px; margin: 0 auto 15px; border-radius: 50%; background: var(--neu-bg); display: flex; align-items: center; justify-content: center; box-shadow: 6px 6px 15px var(--neu-shadow1), -6px -6px 15px var(--neu-shadow2); }
+        .neu-icon svg { width: 30px; height: 30px; stroke: #666; }
+        .login-header h2 { font-size: 24px; color: #3d4468; margin-bottom: 5px; }
+        .login-header p { color: #888; font-size: 13px; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .input-group { position: relative; }
+        .input-group input { width: 100%; border: none; outline: none; background: var(--neu-bg); border-radius: 12px; padding: 15px 15px 15px 45px; font-size: 14px; color: #333; box-shadow: inset 5px 5px 10px var(--neu-shadow1), inset -5px -5px 10px var(--neu-shadow2); }
+        .input-group label { position: absolute; left: 45px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px; transition: 0.3s; pointer-events: none; background: transparent;}
+        
+        /* Floating logic label fix */
+        .input-group input:focus + label, .input-group input:not(:placeholder-shown) + label { top: -10px; font-size: 11px; color: #555; background: var(--neu-bg); padding: 0 5px; }
+        
+        .input-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); }
+        .input-icon svg { width: 18px; height: 18px; stroke: #888; }
+        
+        .password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: var(--neu-bg); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; box-shadow: 3px 3px 8px var(--neu-shadow1), -3px -3px 8px var(--neu-shadow2); }
+        .password-toggle svg { width: 15px; height: 15px; stroke: #666; }
+        .password-toggle:active { box-shadow: inset 2px 2px 5px var(--neu-shadow1), inset -2px -2px 5px var(--neu-shadow2); }
+
+        .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--neu-text); }
+        .remember { display: flex; align-items: center; gap: 5px; color: #666; }
+        .forgot-link { text-decoration: none; color: #666; }
+        .forgot-link:hover { color: #000; }
+
+        .login-btn { width: 100%; border: none; outline: none; background: var(--neu-bg); border-radius: 12px; padding: 14px; font-size: 15px; font-weight: bold; color: #444; cursor: pointer; box-shadow: 6px 6px 15px var(--neu-shadow1), -6px -6px 15px var(--neu-shadow2); transition: 0.3s ease; }
+        .login-btn:hover { transform: translateY(-2px); }
+        .login-btn:active { box-shadow: inset 4px 4px 10px var(--neu-shadow1), inset -4px -4px 10px var(--neu-shadow2); }
+
+        .divider { margin: 20px 0; display: flex; align-items: center; gap: 10px; }
+        .divider-line { flex: 1; height: 2px; background: #cfd5df; }
+        .divider span { color: #888; font-size: 12px; }
+
+        .social-login { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+        .social-btn { width: 45px; height: 45px; border: none; border-radius: 12px; background: var(--neu-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 5px 5px 12px var(--neu-shadow1), -5px -5px 12px var(--neu-shadow2); transition: 0.3s ease; }
+        .social-btn:hover { transform: translateY(-2px); }
+        .social-btn svg { width: 20px; height: 20px; fill: #666; }
+
+        .signup-link { text-align: center; color: #777; font-size: 13px; }
+        .signup-link a { color: #555; text-decoration: none; font-weight: bold; }
+        .error { color: red; font-size: 11px; margin-top: 5px; margin-left: 5px; display: none; }
+        .success-message { display: none; text-align: center; margin-top: 15px; color: green; font-weight: bold; }
+
+        /* Download Buttons */
+        .download-btn { display: none; align-items: center; justify-content: center; gap: 0.5rem; background-color: #10B981; color: white; text-decoration: none; padding: 1.2rem 3rem; border-radius: 12px; font-size: 1.1rem; font-weight: 600; margin: 1.5rem auto 0; max-width: 350px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        .download-btn:hover { background-color: #059669; }
+        
+        .download-photo-btn { display: none; align-items: center; justify-content: center; gap: 0.5rem; background-color: #3B82F6; color: white; text-decoration: none; padding: 1.2rem 3rem; border-radius: 12px; font-size: 1.1rem; font-weight: 600; margin: 1.5rem auto 0; max-width: 350px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); }
+        .download-photo-btn:hover { background-color: #2563EB; }
+
+        /* =========================
+           WORKSPACE DIGITAL CANVAS REAL PHOTO EDITOR
+        ========================= */
+        .editor-workspace { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        .canvas-container-box { background: repeating-conic-gradient(rgba(0,0,0,0.1) 0% 25%, transparent 0% 50%) 50% / 20px 20px; border-radius: 16px; border: 2px dashed var(--border-card); display: flex; align-items: center; justify-content: center; min-height: 450px; position: relative; overflow: hidden; padding: 10px; }
+        #mainPhotoCanvas { max-width: 100%; max-height: 550px; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: none; }
+        .photo-slider-item { margin-bottom: 1.2rem; }
+        .photo-slider-item label { font-size: 0.85rem; color: var(--text-muted); justify-content: space-between; }
+        .photo-slider-item .val-hint { color: var(--accent); font-weight: 600; }
+
+        @media (max-width: 768px) { 
+            .bento-grid, .features-grid, .editor-workspace { grid-template-columns: 1fr; } 
+            .navbar { padding: 0 1rem; }
+            .nav-menu { gap: 0.2rem; }
+            .nav-item { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand" onclick="navigatePage('beranda')">KreatifStudio</div>
+        <div class="nav-menu">
+            <button class="nav-item active" id="btn-nav-beranda" onclick="navigatePage('beranda')">Beranda</button>
+            <button class="nav-item" id="btn-nav-fitur" onclick="navigatePage('fitur')">Fitur</button>
+            <button class="nav-item" id="btn-nav-login" onclick="navigatePage('login')">Halaman Login</button>
+            <button class="nav-item" id="btn-nav-profil" onclick="navigatePage('profil')">Profil Akun</button>
+            <button class="nav-item" id="btn-nav-daftar" onclick="navigatePage('daftar')">Daftarkan Akun</button>
+            <button class="btn-theme-toggle" onclick="toggleSystemTheme()" title="Ubah Mode Layar">🌓</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section id="page-beranda" class="page-view active-page">
+            <div class="header">
+                <h1>Kreatif Studio Pro</h1>
+                <p>Engine Pemrosesan Video Kinerja Tinggi & AI</p>
+            </div>
+
+            <form id="videoForm">
+                <div class="bento-grid">
+                    
+                    <div class="left-panel" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="card">
+                            <label class="upload-area" id="drop-zone">
+                                <svg width="48" height="48" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6zm5-5.5l2.5 3 3.5-4.5L21 18H3l4-5.5z"/>
+                                </svg>
+                                <h3 style="margin-bottom: 0; color:#fff;">Impor Media</h3>
+                                <p id="file-name">Seret & lepas video atau klik di sini</p>
+                                <input type="file" id="videoInput" accept="video/*" multiple required>
+                            </label>
+                            <span class="desc" style="text-align: center;">Mendukung Kompresi Batch & Penggabung Klip (Maks 5 video sekaligus).</span>
+                            
+                            <video id="videoPreview" controls></video>
+                            
+                            <button type="button" id="btnThumbnail" class="tool-btn" style="width: 100%; margin-top: 10px; justify-content: center; background: rgba(99, 102, 241, 0.2);">📸 Ambil Thumbnail dari Frame Ini</button>
+                            <span class="desc" style="text-align: center;">Ambil tangkapan layar untuk diunduh sebagai gambar sampul.</span>
+                        </div>
+
+                        <div class="card">
+                            <h3>✂️ Modul Editor & Pemotong</h3>
+                            <div class="settings-group">
+                                <div>
+                                    <label>Pemotong Durasi (Detik)</label>
+                                    <div style="display: flex; gap: 10px;">
+                                        <input type="number" placeholder="Mulai (0)" id="trimStart" min="0">
+                                        <input type="number" placeholder="Selesai (Akhir)" id="trimEnd" min="0">
+                                    </div>
+                                    <span class="desc">Potong video hanya pada bagian waktu tertentu sebelum di-render.</span>
+                                </div>
+
+                                <div>
+                                    <label>Preset Aspek Media Sosial</label>
+                                    <div class="tools-container">
+                                        <button type="button" class="tool-btn" onclick="document.getElementById('resolution').value='1080'">📱 9:16 (Reels/Story)</button>
+                                        <button type="button" class="tool-btn" onclick="document.getElementById('resolution').value='1080'">🔲 1:1 (Instagram Feed)</button>
+                                        <button type="button" class="tool-btn" onclick="document.getElementById('resolution').value='keep'">📺 16:9 (YouTube)</button>
+                                    </div>
+                                    <span class="desc">Otomatis mengatur rasio sesuai standar platform media sosial.</span>
+                                </div>
+
+                                <div>
+                                    <label>Tambahkan Logo / Watermark</label>
+                                    <input type="file" accept="image/png" style="padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px; width: 100%;">
+                                    <span class="desc">Unggah file PNG transparan untuk ditempelkan di pojok video.</span>
+                                </div>
+
+                                <div>
+                                    <label>Generator Teks (Subtitle)</label>
+                                    <input type="text" placeholder="Ketik teks overlay di sini...">
+                                    <span class="desc">Tambahkan teks berjalan/overlay di bagian bawah video.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card right-panel">
+                        <h3>⚙️ Konfigurasi Ekspor & Efek</h3>
+                        
+                        <div class="settings-group">
+                            <div>
+                                <label for="resolution">Resolusi Video Output</label>
+                                <select id="resolution">
+                                    <option value="keep">Otomatis (Sesuai Sumber)</option>
+                                    <option value="360">360p / 380p (Super Ringan)</option>
+                                    <option value="480">480p (Standar SD)</option>
+                                    <option value="720">720p (High Definition)</option>
+                                    <option value="1080">1080p (Full HD)</option>
+                                    <option value="1440">1440p (2K Quad HD)</option>
+                                    <option value="2160">2160p (4K Ultra HD)</option>
+                                    <option value="4320">4320p (8K Master)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label><input type="checkbox" id="toMp3"> Mode Ekstraktor Audio (MP3)</label>
+                                <span class="desc">Ubah ke format MP3 murni. Sangat pas untuk menyimpan trek lagu dari video klip musik.</span>
+                            </div>
+
+                            <div>
+                                <label>Filter Estetik & RGB Glitch</label>
+                                <select id="filterSelect">
+                                    <option value="none">Normal (Tanpa Filter)</option>
+                                    <option value="vintage">Vintage (Warna Pudar)</option>
+                                    <option value="cinematic">Cinematic (Kontras Tinggi)</option>
+                                    <option value="bw">Black & White (Hitam Putih)</option>
+                                    <option value="rgb">RGB Glitch (Efek Futuristik)</option>
+                                </select>
+                                <span class="desc">Terapkan grading warna atau efek transisi visual RGB secara otomatis.</span>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <label><input type="checkbox" id="stabilizer"> Aktifkan Penstabil Video AI</label>
+                                <span class="desc" style="margin-top:-8px;">Haluskan guncangan pada video rekaman HP/Drone.</span>
+                                
+                                <label><input type="checkbox" id="visualizer"> Tampilkan Visualizer Audio</label>
+                                <span class="desc" style="margin-top:-8px;">Munculkan gelombang suara dinamis mengikuti beat musik.</span>
+                            </div>
+
+                            <div>
+                                <label>Kurva Kecepatan Video</label>
+                                <input type="range" id="speedCurve" min="0.25" max="4" step="0.25" value="1">
+                                <div class="range-info">
+                                    <span>0.25x (Slowmo)</span>
+                                    <span id="speedVal">1x (Normal)</span>
+                                    <span>4x (Timelapse)</span>
+                                </div>
+                                <span class="desc">Perlambat menjadi slow motion atau percepat hingga timelapse.</span>
+                            </div>
+
+                            <div>
+                                <label>Engine Kompresi (Rasio Kualitas)</label>
+                                <input type="range" id="compression" min="1" max="100" value="65">
+                                <div class="range-info">
+                                    <span>Agresif</span>
+                                    <span id="comp-val">65% (Seimbang)</span>
+                                    <span>Kualitas Super</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card full-width">
+                        <h3>📂 Riwayat Proyek Lokal</h3>
+                        <div id="historyContainer" style="max-height: 150px; overflow-y: auto;">
+                            <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center;">Belum ada riwayat proses. Data disimpan aman di memori browser Anda.</p>
+                        </div>
+                        <span class="desc" style="text-align: center; margin-top: 10px;">Catatan aktivitas render dan konversi yang pernah Anda jalankan.</span>
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <button type="submit" class="btn-submit" id="submitBtn">Mulai Rendering Video</button>
+                </div>
+
+                <div class="loading-container" id="loadingState">
+                    <h3 style="display: flex; justify-content: center; margin-bottom: 0;">Memproses Video Melalui AI API...</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="realProgressBar"></div>
+                    </div>
+                    <p id="progressText" style="font-weight: bold; color: var(--accent); font-size: 1.2rem; margin-bottom: 5px;">0%</p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Menerapkan filter, kompresi batch, dan resolusi. Estimasi 20 Detik.</p>
+                </div>
+
+                <div class="loading-container" id="prepState">
+                    <div class="spinner" style="border-top-color: #10B981;"></div>
+                    <h3 style="display: flex; justify-content: center; color: #10B981;">Menyiapkan File Unduhan...</h3>
+                    <p style="color: var(--text-muted);">Mohon tunggu <span id="countdown" style="font-weight:bold; color: #10B981; font-size:1.2rem;">5</span> detik untuk menyatukan metadata batch secara sempurna 💯.</p>
+                </div>
+            </form>
+
+            <div class="card full-width" id="result-section">
+                <h2 style="color: #34D399; margin-bottom: 0.5rem;">🎉 Rendering Selesai!</h2>
+                
+                <div class="size-compare" id="sizeCompareBox">
+                    <h3 style="color: var(--text-main); justify-content: center; margin-bottom: 10px;">📊 Hasil Kompresi</h3>
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap;">
+                        <div style="text-align: center;">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Ukuran Awal</span><br>
+                            <strong style="color: #F87171; font-size: 1.3rem;" id="oldSizeTxt">-- MB</strong>
+                        </div>
+                        <div style="text-align: center;">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Ukuran Akhir</span><br>
+                            <strong style="color: #34D399; font-size: 1.3rem;" id="newSizeTxt">-- MB</strong>
+                        </div>
+                        <div style="text-align: center;">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Ruang Dihemat</span><br>
+                            <strong style="color: var(--accent); font-size: 1.3rem;" id="saveSizeTxt">-- MB</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="video-lock-notice" style="padding:10px; color:#ef4444; font-weight:600;">🔒 Fitur Download Terkunci. Silakan masuk lewat Halaman Login untuk membuka tombol download!</div>
+                
+                <a href="#" class="download-btn" id="downloadBtn" download="KreatifStudio_Pro_Export.mp4">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Unduh Video Sekarang
+                </a>
+            </div>
+        </section>
+
+
+        <section id="page-fitur" class="page-view">
+            <div class="header">
+                <h1 style="background: var(--gradient-photo); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">[ Edit Foto Pro ]</h1>
+                <p>Maksimal input 1 foto. Created by 06_rissrama</p>
+            </div>
+
+            <div class="editor-workspace">
+                <div class="card" style="padding: 1.5rem; height: fit-content;">
+                    <h3 style="font-size: 1.1rem; border-bottom: 1px solid var(--border-card); padding-bottom: 8px;">🎨 Panel Kontrol</h3>
+                    
+                    <div style="margin: 1rem 0;">
+                        <label style="font-size:0.85rem; color:var(--text-muted);">Masukkan File Foto (Maks 1)</label>
+                        <label class="upload-area" style="padding: 1rem; border-width: 2px; margin-top:5px;">
+                            <span style="font-size:0.85rem; font-weight:600;">📁 Pilih Gambar</span>
+                            <input type="file" id="mainPhotoInput" accept="image/*">
+                        </label>
+                        <div id="photo-file-name">Belum ada foto yang dipilih</div>
+                    </div>
+
+                    <div class="settings-group" style="gap: 12px;">
+                        <div class="photo-slider-item">
+                            <label>Brightness <span class="val-hint" id="brHint">0%</span></label>
+                            <input type="range" id="photoBrightness" min="-100" max="100" value="0">
+                        </div>
+                        <div class="photo-slider-item">
+                            <label>Contrast <span class="val-hint" id="ctHint">0%</span></label>
+                            <input type="range" id="photoContrast" min="-100" max="100" value="0">
+                        </div>
+                        <div class="photo-slider-item">
+                            <label>Saturation <span class="val-hint" id="stHint">0%</span></label>
+                            <input type="range" id="photoSaturation" min="-100" max="100" value="0">
+                        </div>
+                        <div class="photo-slider-item">
+                            <label>Grayscale <span class="val-hint" id="gsHint">0%</span></label>
+                            <input type="range" id="photoGrayscale" min="0" max="100" value="0">
+                        </div>
+                        <div class="photo-slider-item">
+                            <label>Sepia <span class="val-hint" id="spHint">0%</span></label>
+                            <input type="range" id="photoSepia" min="0" max="100" value="0">
+                        </div>
+                        <div class="photo-slider-item">
+                            <label>Blur Filter <span class="val-hint" id="blHint">0px</span></label>
+                            <input type="range" id="photoBlur" min="0" max="20" value="0">
+                        </div>
+
+                        <div>
+                            <label>Transformasi Gambar</label>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:4px;">
+                                <button type="button" class="tool-btn" id="btnRotateLeft">↩️ Kiri</button>
+                                <button type="button" class="tool-btn" id="btnRotateRight">↪️ Kanan</button>
+                                <button type="button" class="tool-btn" id="btnFlipH">↔️ Flip H</button>
+                                <button type="button" class="tool-btn" id="btnFlipV">↕️ Flip V</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:5px;">
+                            <button type="button" class="tool-btn" id="btnResetPhoto" style="width:100%; border-color:#ef4444; color:#ef4444;">🔄 Reset Pengeditan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <h3>🖥️ Live Preview Canvas</h3>
+                        <div class="canvas-container-box">
+                            <div id="canvasEmptyState" style="color:var(--text-muted); text-align:center; font-size:0.95rem;">
+                                📥 Silakan masukkan gambar untuk memulai manipulasi foto asli.
+                            </div>
+                            <canvas id="mainPhotoCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:1rem;">
+                        <div id="photo-lock-notice" style="text-align:center; color:#ef4444; font-weight:600; margin-bottom:8px;">🔒 Fitur Download Gambar Terkunci. Masuk melalui Halaman Login untuk mengunduh!</div>
+                        <a href="#" class="download-btn download-photo-btn" id="downloadPhotoBtn" download="KreatifStudio_Photo_Export.png">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Unduh Hasil Foto Premium
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento-grid" style="margin-top: 3rem;">
+                <div class="card">
+                    <h3>🛠️ Alat Dasar & Transformasi</h3>
+                    <div class="features-grid">
+                        <div><label>1. Crop Foto</label><span class="desc">Memotong bagian foto sesuai ukuran yang diinginkan seperti 1:1, 16:9, atau custom.</span></div>
+                        <div><label>2. Rotate & Flip</label><span class="desc">Memutar foto ke kanan, kiri, serta membalik gambar horizontal atau vertikal.</span></div>
+                        <div><label>3. Resize Gambar</label><span class="desc">Mengubah ukuran foto tanpa perlu aplikasi tambahan.</span></div>
+                        <div><label>16. Frame & Border</label><span class="desc">Memberikan bingkai estetik pada gambar.</span></div>
+                        <div><label>19. Undo & Redo</label><span class="desc">Mengembalikan atau mengulang perubahan edit dengan mudah.</span></div>
+                        <div><label>21. Collage Maker</label><span class="desc">Menggabungkan beberapa foto menjadi satu desain menarik.</span></div>
+                        <div><label>23. Save Multi Format</label><span class="desc">Menyimpan gambar ke PNG, JPG, WEBP, bahkan PDF.</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎨 Warna & Penyesuaian Detail</h3>
+                    <div class="features-grid">
+                        <div><label>8. Adjust Brightness</label><span class="desc">Mengatur tingkat kecerahan foto agar lebih jelas.</span></div>
+                        <div><label>9. Contrast & Saturation</label><span class="desc">Mengatur kontras dan warna agar foto lebih hidup.</span></div>
+                        <div><label>10. Sharpen HD</label><span class="desc">Membuat foto menjadi lebih tajam dan detail.</span></div>
+                        <div><label>11. Noise Reduction</label><span class="desc">Mengurangi pecah atau noise pada gambar berkualitas rendah.</span></div>
+                        <div><label>4. Filter Premium</label><span class="desc">Menambahkan filter estetik seperti vintage, cinematic, black & white, retro, dan neon.</span></div>
+                        <div><label>20. Auto Color Correction</label><span class="desc">Memperbaiki warna foto otomatis dengan AI.</span></div>
+                        <div><label>24. Before After Preview</label><span class="desc">Melihat perbandingan hasil edit sebelum dan sesudah.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="page-login" class="page-view">
+            <div class="header">
+                <h1>Halaman Autentikasi</h1>
+                <p>Gunakan form ini untuk masuk akun anda.</p>
+            </div>
+
+            <div class="neu-login-wrapper">
+                <div class="login-card" id="loginCard">
+                    <div class="login-header">
+                        <div class="neu-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <h2>Welcome Back</h2>
+                        <p>Silakan login untuk membuka akses unduhan</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                        <path d="M4 4h16v16H4z"/>
+                                        <path d="M4 6l8 6 8-6"/>
+                                    </svg>
+                                </div>
+                                <input type="email" id="email" placeholder=" " required>
+                                <label>Email Address</label>
+                            </div>
+                            <div class="error" id="emailError">Email tidak valid (harus mengandung karakter @)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                                    </svg>
+                                </div>
+                                <input type="password" id="password" placeholder=" " required>
+                                <label>Password</label>
+                                <button type="button" class="password-toggle" id="togglePassword">
+                                    <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="error" id="passwordError">Password minimal harus 6 karakter</div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="remember">
+                                <input type="checkbox"> Remember me
+                            </label>
+                            <a href="#" class="forgot-link" onclick="alert('Fitur Reset Password Terkirim ke Email!');">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="primaryLoginBtn">Sign In to Download</button>
+                    </form>
+
+                    <div class="divider">
+                        <div class="divider-line"></div>
+                        <span>OR LOGIN DENGAN</span>
+                        <div class="divider-line"></div>
+                    </div>
+
+                    <div class="social-login">
+                        <button type="button" class="social-btn oauth-trigger" title="Google"><svg viewBox="0 0 24 24" fill="#DB4437"><path d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.345-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z"/></svg></button>
+                        <button type="button" class="social-btn oauth-trigger" title="Facebook"><svg viewBox="0 0 24 24" fill="#4267B2"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></button>
+                    </div>
+                    
+                    <div class="signup-link">Belum punya akun? <a href="#" onclick="navigatePage('daftar')">Daftar</a></div>
+                    <div class="success-message" id="successMessage">Login berhasil! Mengalihkan ke halaman utama...</div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="page-profil" class="page-view">
+            <div class="header">
+                <h1>Profil Akun Premium</h1>
+                <p>Detail lisensi keanggotaan Workspace Studio Kreatif Anda.</p>
+            </div>
+            <div class="neu-login-wrapper">
+                <div class="login-card" style="text-align: center;">
+                    <div class="neu-icon" style="background:#818cf8;"><span style="color:#fff; font-weight:700; font-size:1.4rem;">PRO</span></div>
+                    <h2 id="profile-status-title" style="margin-top:10px; color:var(--neu-text);">Guest User</h2>
+                    <p style="font-size:13px; color:#666; margin-bottom:15px;" id="profile-status-desc">Akses Terbatas (Belum Login)</p>
+                    <div style="text-align:left; font-size:13px; background:rgba(0,0,0,0.05); padding:15px; border-radius:12px; display:flex; flex-direction:column; gap:8px;">
+                        <div><strong>ID Pengguna:</strong> <span id="prof-id">#0000000</span></div>
+                        <div><strong>Paket:</strong> <span id="prof-tier" style="color:#6366f1; font-weight:700;">Free / Standard</span></div>
+                        <div><strong>Penyimpanan Cloud:</strong> 0 GB / 50 GB</div>
+                    </div>
+                    <button class="login-btn" style="margin-top:20px; border-color:#ef4444; color:#ef4444;" onclick="logoutSession()">Keluar Akun (Logout)</button>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="page-daftar" class="page-view">
+            <div class="header">
+                <h1>Registrasi KreatifStudio</h1>
+                <p>Buat akun baru gratis untuk menikmati penyimpanan ekspor lokal.</p>
+            </div>
+            <div class="neu-login-wrapper">
+                <div class="login-card">
+                    <h2 style="text-align:center; font-size:20px; margin-bottom:15px; color:#3d4468;">Formulir Pendaftaran</h2>
+                    <form id="registerFormAction" onsubmit="event.preventDefault(); alert('Pendaftaran Berhasil! Silakan masuk ke Halaman Login.'); navigatePage('login');">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" placeholder=" " required>
+                                <label>Nama Lengkap</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="email" placeholder=" " required>
+                                <label>Alamat Email</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="password" placeholder=" " required>
+                                <label>Buat Password Baru</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-btn" style="background:var(--gradient-photo); color:#fff;">Daftarkan Akun Pro</button>
+                    </form>
+                    <p style="text-align:center; font-size:12px; margin-top:15px; color:#666;">Sudah punya akun? <a href="#" onclick="navigatePage('login')" style="font-weight:700; color:#444;">Login disini</a></p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Global State & Storage Management
+        let totalOriginalSizeMB = 0;
+        let isUserAuthenticated = false;
+
+        // Data Gambar Kerja Canvas
+        let canvasElement = document.getElementById('mainPhotoCanvas');
+        let canvasCtx = canvasElement.getContext('2d');
+        let uploadedImageObject = new Image();
+
+        // Parameter Manipulasi Filter Gambar Default
+        let imageTransformState = {
+            brightness: 0,
+            contrast: 0,
+            saturation: 0,
+            grayscale: 0,
+            sepia: 0,
+            blur: 0,
+            rotationAngle: 0,
+            flipHorizontal: 1,
+            flipVertical: 1
+        };
+
+        // ==========================================
+        // 1. ENGINE ROUTING NAVIGATION & THEME SYSTEM
+        // ==========================================
+        function navigatePage(targetPageId) {
+            // Hilangkan semua kelas aktif di tampilan page-view & navigasi navbar
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active-page'));
+            document.querySelectorAll('.nav-menu .nav-item').forEach(item => item.classList.remove('active'));
+
+            // Aktifkan target halaman tujuan secara mandiri (tidak menopang beranda)
+            const targetSection = document.getElementById(`page-${targetPageId}`);
+            const targetNavBtn = document.getElementById(`btn-nav-${targetPageId}`);
+            
+            if (targetSection) targetSection.classList.add('active-page');
+            if (targetNavBtn) targetNavBtn.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSystemTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+        }
+
+        // ==========================================
+        // 2. VIDEO PROCESSING ENGINE (TIMER 20s + 5s)
+        // ==========================================
+        const compRange = document.getElementById('compression');
+        const compVal = document.getElementById('comp-val');
+        if(compRange) {
+            compRange.addEventListener('input', (e) => {
+                let val = e.target.value;
+                let text = val < 40 ? "Agresif" : val > 75 ? "Kualitas Super" : "Seimbang";
+                compVal.innerText = `${val}% (${text})`;
+            });
+        }
+
+        const speedCurve = document.getElementById('speedCurve');
+        const speedVal = document.getElementById('speedVal');
+        if(speedCurve) {
+            speedCurve.addEventListener('input', (e) => {
+                speedVal.innerText = `${e.target.value}x`;
+            });
+        }
+
+        const uploadArea = document.getElementById('drop-zone');
+        const videoInput = document.getElementById('videoInput');
+        const fileNameDisplay = document.getElementById('file-name');
+        const videoPreview = document.getElementById('videoPreview');
+
+        if(uploadArea && videoInput) {
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); });
+            });
+            ['dragenter', 'dragover'].forEach(eventName => uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover')));
+            ['dragleave', 'drop'].forEach(eventName => uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover')));
+
+            uploadArea.addEventListener('drop', (e) => {
+                videoInput.files = e.dataTransfer.files;
+                updateFileName();
+            });
+            videoInput.addEventListener('change', updateFileName);
+        }
+
+        function updateFileName() {
+            if(videoInput.files.length > 0) {
+                totalOriginalSizeMB = 0;
+                let names = [];
+                for(let i=0; i<videoInput.files.length; i++) {
+                    names.push(videoInput.files[i].name);
+                    totalOriginalSizeMB += (videoInput.files[i].size / (1024*1024));
+                }
+                let fileText = names.length > 1 ? `${names.length} Video Dipilih (Antrean Batch)` : names[0];
+                fileNameDisplay.innerHTML = `<span style="color: var(--accent); font-weight: 600;">${fileText}</span><br>Total Ukuran: ${totalOriginalSizeMB.toFixed(2)} MB`;
+                videoPreview.src = URL.createObjectURL(videoInput.files[0]);
+                videoPreview.style.display = 'block';
+            }
+        }
+
+        document.getElementById('btnThumbnail').addEventListener('click', () => {
+            if(!videoPreview.src) return alert("Pilih video terlebih dahulu!");
+            const canvas = document.createElement('canvas');
+            canvas.width = videoPreview.videoWidth;
+            canvas.height = videoPreview.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/jpeg');
+            a.download = 'Cover_Thumbnail.jpg';
+            a.click();
+        });
+
+        document.getElementById('videoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(!videoInput.files.length) return alert("Harap masukkan file video!");
+
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('prepState').style.display = 'none';
+
+            // ATUR DURASI PROGRESS BAR MENJADI TEPAT 20 DETIK (20000ms / 100 = 200ms per step)
+            const pBar = document.getElementById('realProgressBar');
+            const pText = document.getElementById('progressText');
+            let progressValue = 0;
+            
+            const renderInterval = setInterval(() => {
+                progressValue += 1;
+                pBar.style.width = `${progressValue}%`;
+                pText.innerText = `${progressValue}%`;
+                
+                if(progressValue >= 100) {
+                    clearInterval(renderInterval);
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('prepState').style.display = 'block';
+                    
+                    // JEDA HITUNG MUNDUR PENYELESAIAN SELAMA TEPAT 5 DETIK
+                    let countdownSec = 5;
+                    document.getElementById('countdown').innerText = countdownSec;
+                    
+                    const finalTimer = setInterval(() => {
+                        countdownSec--;
+                        document.getElementById('countdown').innerText = countdownSec;
+                        
+                        if(countdownSec <= 0) {
+                            clearInterval(finalTimer);
+                            tampilkanHasilAkhir();
+                        }
+                    }, 1000);
+                }
+            }, 200); 
+        });
+
+        function tampilkanHasilAkhir() {
+            document.getElementById('prepState').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            document.getElementById('submitBtn').innerText = "Mulai Projek Baru";
+
+            const isMp3 = document.getElementById('toMp3').checked;
+            const compRatio = document.getElementById('compression').value;
+            let expectedNewSize = isMp3 ? (totalOriginalSizeMB * 0.1) : (totalOriginalSizeMB * (compRatio/100) * 0.7);
+            
+            document.getElementById('oldSizeTxt').innerText = totalOriginalSizeMB.toFixed(2) + " MB";
+            document.getElementById('newSizeTxt').innerText = expectedNewSize.toFixed(2) + " MB";
+            document.getElementById('saveSizeTxt').innerText = (totalOriginalSizeMB - expectedNewSize).toFixed(2) + " MB";
+            document.getElementById('sizeCompareBox').style.display = 'block';
+
+            simpanRiwayat(totalOriginalSizeMB.toFixed(2), expectedNewSize.toFixed(2), isMp3);
+            
+            const dummyUrl = URL.createObjectURL(videoInput.files[0]);
+            document.getElementById('downloadBtn').href = dummyUrl;
+            evaluasiStatusAksesDownload();
+        }
+
+        function simpanRiwayat(oldS, newS, isMp3) {
+            let history = JSON.parse(localStorage.getItem('ks_history')) || [];
+            history.unshift({
+                name: videoInput.files.length > 1 ? "Batch Videos" : videoInput.files[0].name,
+                old: oldS,
+                new: newS,
+                type: isMp3 ? "MP3" : "MP4",
+                date: new Date().toLocaleTimeString()
+            });
+            if(history.length > 5) history.pop();
+            localStorage.setItem('ks_history', JSON.stringify(history));
+            loadHistory();
+        }
+
+        function loadHistory() {
+            const container = document.getElementById('historyContainer');
+            let history = JSON.parse(localStorage.getItem('ks_history')) || [];
+            if(history.length > 0 && container) {
+                container.innerHTML = history.map(h => 
+                    `<div class="history-item">
+                        <span style="color:var(--accent); font-weight:600;">📁 ${h.name} (${h.type})</span>
+                        <span style="color:var(--text-muted);">${h.date} | ${h.old}MB ➔ ${h.new}MB</span>
+                    </div>`
+                ).join('');
+            }
+        }
+
+        // ==========================================
+        // 3. DIGITAL CANVA INTERACTIVE REAL PHOTO EDITOR ENGINE
+        // ==========================================
+        const photoFileInput = document.getElementById('mainPhotoInput');
+        const photoNameDisplay = document.getElementById('photo-file-name');
+        const canvasEmptyState = document.getElementById('canvasEmptyState');
+
+        // Batasan Maksimal Input Foto adalah 1 Gambar Saja
+        photoFileInput.addEventListener('change', function(e) {
+            const selectedFile = e.target.files[0];
+            if(!selectedFile) return;
+
+            photoNameDisplay.innerHTML = `<span style="color: var(--gradient-photo); font-weight:600;">📁 ${selectedFile.name}</span>`;
+            
+            const fileReader = new FileReader();
+            fileReader.onload = function(event) {
+                uploadedImageObject.src = event.target.result;
+            };
+            fileReader.readAsDataURL(selectedFile);
+        });
+
+        uploadedImageObject.onload = function() {
+            canvasEmptyState.style.display = 'none';
+            canvasElement.style.display = 'block';
+            resetPhotoParameters();
+        };
+
+        function renderAppliedFiltersOnCanvas() {
+            if(!uploadedImageObject.src) return;
+
+            // Mengatur rasio orientasi dimensi tinggi/lebar canvas berdasarkan rotasi objek gambar
+            if(imageTransformState.rotationAngle === 90 || imageTransformState.rotationAngle === 270) {
+                canvasElement.width = uploadedImageObject.height;
+                canvasElement.height = uploadedImageObject.width;
+            } else {
+                canvasElement.width = uploadedImageObject.width;
+                canvasElement.height = uploadedImageObject.height;
+            }
+
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            canvasCtx.save();
+            
+            // Transformasi pergeseran koordinat matriks tengah
+            canvasCtx.translate(canvasElement.width / 2, canvasElement.height / 2);
+            canvasCtx.rotate((imageTransformState.rotationAngle * Math.PI) / 180);
+            canvasCtx.scale(imageTransformState.flipHorizontal, imageTransformState.flipVertical);
+
+            // Penerapan Filter Manipulasi Piksel Gambar Murni No Scam HTML5
+            let calculatedBrightness = parseInt(imageTransformState.brightness) + 100; 
+            let calculatedContrast = parseInt(imageTransformState.contrast) + 100;
+            let calculatedSaturation = parseInt(imageTransformState.saturation) + 100;
+            let calculatedGrayscale = parseInt(imageTransformState.grayscale);
+            let calculatedSepia = parseInt(imageTransformState.sepia);
+            let calculatedBlur = parseInt(imageTransformState.blur);
+
+            canvasCtx.filter = `brightness(${calculatedBrightness}%) contrast(${calculatedContrast}%) saturate(${calculatedSaturation}%) grayscale(${calculatedGrayscale}%) sepia(${calculatedSepia}%) blur(${calculatedBlur}px)`;
+            
+            // Gambar ulang data objek ke canvas
+            canvasCtx.drawImage(uploadedImageObject, -uploadedImageObject.width / 2, -uploadedImageObject.height / 2);
+            canvasCtx.restore();
+        }
+
+        // Event listener penggeser slider manipulasi gambar real-time
+        const brSl = document.getElementById('photoBrightness');
+        const ctSl = document.getElementById('photoContrast');
+        const stSl = document.getElementById('photoSaturation');
+        const gsSl = document.getElementById('photoGrayscale');
+        const spSl = document.getElementById('photoSepia');
+        const blSl = document.getElementById('photoBlur');
+
+        brSl.addEventListener('input', (e) => { imageTransformState.brightness = e.target.value; document.getElementById('brHint').innerText = e.target.value + "%"; renderAppliedFiltersOnCanvas(); });
+        ctSl.addEventListener('input', (e) => { imageTransformState.contrast = e.target.value; document.getElementById('ctHint').innerText = e.target.value + "%"; renderAppliedFiltersOnCanvas(); });
+        stSl.addEventListener('input', (e) => { imageTransformState.saturation = e.target.value; document.getElementById('stHint').innerText = e.target.value + "%"; renderAppliedFiltersOnCanvas(); });
+        gsSl.addEventListener('input', (e) => { imageTransformState.grayscale = e.target.value; document.getElementById('gsHint').innerText = e.target.value + "%"; renderAppliedFiltersOnCanvas(); });
+        spSl.addEventListener('input', (e) => { imageTransformState.sepia = e.target.value; document.getElementById('spHint').innerText = e.target.value + "%"; renderAppliedFiltersOnCanvas(); });
+        blSl.addEventListener('input', (e) => { imageTransformState.blur = e.target.value; document.getElementById('blHint').innerText = e.target.value + "px"; renderAppliedFiltersOnCanvas(); });
+
+        // Tombol Rotasi & Pembalikan Arah Cermin Foto
+        document.getElementById('btnRotateLeft').addEventListener('click', () => { imageTransformState.rotationAngle = (imageTransformState.rotationAngle - 90 + 360) % 360; renderAppliedFiltersOnCanvas(); });
+        document.getElementById('btnRotateRight').addEventListener('click', () => { imageTransformState.rotationAngle = (imageTransformState.rotationAngle + 90) % 360; renderAppliedFiltersOnCanvas(); });
+        document.getElementById('btnFlipH').addEventListener('click', () => { imageTransformState.flipHorizontal *= -1; renderAppliedFiltersOnCanvas(); });
+        document.getElementById('btnFlipV').addEventListener('click', () => { imageTransformState.flipVertical *= -1; renderAppliedFiltersOnCanvas(); });
+        document.getElementById('btnResetPhoto').addEventListener('click', resetPhotoParameters);
+
+        function resetPhotoParameters() {
+            imageTransformState = { brightness: 0, contrast: 0, saturation: 0, grayscale: 0, sepia: 0, blur: 0, rotationAngle: 0, flipHorizontal: 1, flipVertical: 1 };
+            brSl.value = 0; ctSl.value = 0; stSl.value = 0; gsSl.value = 0; spSl.value = 0; blSl.value = 0;
+            document.getElementById('brHint').innerText = "0%"; document.getElementById('ctHint').innerText = "0%"; document.getElementById('stHint').innerText = "0%";
+            document.getElementById('gsHint').innerText = "0%"; document.getElementById('spHint').innerText = "0%"; document.getElementById('blHint').innerText = "0px";
+            renderAppliedFiltersOnCanvas();
+        }
+
+        // Trigger Aksi Pengunduhan File Hasil Modifikasi Gambar Pro Canvas
+        document.getElementById('downloadPhotoBtn').addEventListener('click', function(e) {
+            if(!uploadedImageObject.src) {
+                e.preventDefault();
+                return alert("Silakan masukkan file foto terlebih dahulu!");
+            }
+            if(!isUserAuthenticated) {
+                e.preventDefault();
+                alert("Akses download ditolak. Anda wajib masuk terlebih dahulu!");
+                navigatePage('login');
+                return;
+            }
+            // Buat tautan virtual data URL biner gambar jpeg ekspor
+            this.href = canvasElement.toDataURL('image/png');
+        });
+
+        // ==========================================
+        // 4. NEUMORPHISM FORM VALIDATION & REDIRECT ALUR 100% WORKING
+        // ==========================================
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+        if(togglePassword && passwordInput) {
+            togglePassword.addEventListener("click", () => {
+                passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+            });
+        }
+
+        const loginForm = document.getElementById("loginForm");
+        loginForm.addEventListener("submit", function(e){
+            e.preventDefault();
+            let valid = true;
+            const email = document.getElementById("email");
+            const password = document.getElementById("password");
+            const emailError = document.getElementById("emailError");
+            const passwordError = document.getElementById("passwordError");
+
+            emailError.style.display = "none";
+            passwordError.style.display = "none";
+
+            // Pengecekan Alur Kondisi Validasi Form Berfungsi 100% Akurat
+            if(!email.value.includes("@")){ emailError.style.display = "block"; valid = false; }
+            if(password.value.length < 6){ passwordError.style.display = "block"; valid = false; }
+
+            if(valid){
+                const btn = document.getElementById("primaryLoginBtn");
+                btn.innerHTML = "Memverifikasi Kredensial...";
+                
+                setTimeout(() => {
+                    btn.innerHTML = "Success ✓";
+                    document.getElementById('successMessage').style.display = "block";
+                    
+                    // LOGIN BERHASIL -> Berubah Menjadi True & Buka Seluruh Akses Download
+                    isUserAuthenticated = true;
+                    bukaAksesKunciFiturPremium(email.value);
+
+                    // OTOMATIS PENGALIHAN BALIK KE HALAMAN PERTAMA (BERANDA) SETELAH BERHASIL LOGIN
+                    setTimeout(() => {
+                        navigatePage('beranda');
+                        // Bersihkan form
+                        btn.innerHTML = "Sign In to Download";
+                        document.getElementById('successMessage').style.display = "none";
+                        email.value = "";
+                        password.value = "";
+                    }, 1200);
+
+                }, 1500);
+            }
+        });
+
+        // Pemicu Social Login OAuth
+        document.querySelectorAll('.oauth-trigger').forEach(btn => {
+            btn.addEventListener('click', () => {
+                isUserAuthenticated = true;
+                bukaAksesKunciFiturPremium("social.user@kreatifstudio.pro");
+                alert("Login Melalui Layanan Pihak Ketiga Berhasil!");
+                navigatePage('beranda');
+            });
+        });
+
+        function bukaAksesKunciFiturPremium(userEmailAddress) {
+            // Update Dashboard Profil Akun Informasi State Neumorphism
+            document.getElementById('profile-status-title').innerText = userEmailAddress.split('@')[0].toUpperCase();
+            document.getElementById('profile-status-desc').innerText = "Akun Anggota Terverifikasi (Premium Pro)";
+            document.getElementById('prof-id').innerText = "#" + Math.floor(1000000 + Math.random() * 9000000);
+            document.getElementById('prof-tier').innerText = "Enterprise Platinum Member Pro 👑";
+            
+            evaluasiStatusAksesDownload();
+        }
+
+        function evaluasiStatusAksesDownload() {
+            const vLock = document.getElementById('video-lock-notice');
+            const pLock = document.getElementById('photo-lock-notice');
+            const dVideoBtn = document.getElementById('downloadBtn');
+            const dPhotoBtn = document.getElementById('downloadPhotoBtn');
+
+            if(isUserAuthenticated) {
+                if(vLock) vLock.style.display = 'none';
+                if(pLock) pLock.style.display = 'none';
+                if(dVideoBtn && dVideoBtn.href.includes('blob')) dVideoBtn.style.display = 'inline-flex';
+                if(dPhotoBtn) dPhotoBtn.style.display = 'inline-flex';
+            } else {
+                if(vLock) vLock.style.display = 'block';
+                if(pLock) pLock.style.display = 'block';
+                if(dVideoBtn) dVideoBtn.style.display = 'none';
+                if(dPhotoBtn) dPhotoBtn.style.display = 'none';
+            }
+        }
+
+        function logoutSession() {
+            if(!isUserAuthenticated) return alert("Anda memang belum login.");
+            isUserAuthenticated = false;
+            document.getElementById('profile-status-title').innerText = "Guest User";
+            document.getElementById('profile-status-desc').innerText = "Akses Terbatas (Belum Login)";
+            document.getElementById('prof-id').innerText = "#0000000";
+            document.getElementById('prof-tier').innerText = "Free / Standard";
+            evaluasiStatusAksesDownload();
+            alert("Sesi Berhasil Keluar. Tombol Download Kembali Terkunci!");
+            navigatePage('beranda');
+        }
+
+        // Menjalankan render riwayat lokal saat pertama kali halaman dimuat browser
+        window.onload = function() {
+            loadHistory();
+        };
+    </script>
+</body>
+</html>
